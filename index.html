@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mundo Mágico – Juguetería</title>
+<meta name="claude:search" content="Sistema de punto de venta para una juguetería llamada Mundo Mágico. Permite registrar ventas con pago en efectivo, tarjeta o QR, generar factura con IVA, administrar productos y stock, y ver reportes de ventas filtrados por mes, año, categoría o producto.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login"><div class="card login-card"><div style="font-size:46px">🧸</div><h2>Mundo Mágico</h2><p class="login-sub">Selecciona tu cuenta para continuar</p><div id="accountChoices"></div><div class="login-divider">o inicia sesión con otra cuenta</div><label style="text-align:left">Usuario</label><input id="lUser" autocomplete="username" placeholder="Escribe tu usuario"><label style="text-align:left">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña"><button class="b" id="bLog" style="width:100%">Ingresar</button><button class="b account-manage" id="bAccounts" style="width:100%">＋ Agregar o cambiar cuenta</button><div style="font-size:12px;opacity:.7;margin-top:12px">Cuenta inicial: admin · contraseña: 1234</div></div></div>
+<main>
+<div class="ban"><h1>🧸 MUNDO MÁGICO</h1><div>Sistema de ventas e inventario</div><small id="hoy"></small><br><small>Usuario: <strong id="currentUserLabel">admin</strong> · <a id="bOut">Cerrar sesión</a> · IVA 13% incluido</small></div>
+<div class="menu" id="home">
+<div class="mc" data-go="venta"><span class="i">🛒</span><b>Nueva venta</b>Registrar venta de juguetes</div>
+<div class="mc" data-go="prod"><span class="i">📦</span><b>Productos</b>Inventario y existencias</div>
+<div class="mc" data-go="cli"><span class="i">✨</span><b>Clientes</b>Historial y clientes mágicos</div>
+<div class="mc" data-go="rep"><span class="i">📊</span><b>Reportes</b>Ventas, utilidad y más</div>
+<div class="mc" id="cSV"><span class="i">💰</span><b>Stock valorizado</b><span id="svTxt"></span></div></div>
+<div id="resumen"><h3 style="color:var(--pri);margin:22px 0 10px">Resumen general</h3><div class="menu" id="kpis"></div>
+<div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><label>Últimas ventas</label><div class="wrap"><table><tbody id="sUlt"></tbody></table></div></div><div class="card"><label>Productos más vendidos</label><div class="wrap"><table><tbody id="sTop"></tbody></table></div></div><div class="card"><label>Alertas de stock</label><div id="sAl"></div></div></div></div>
+<button class="b hide" id="bBack" style="margin-bottom:14px">← Volver al inicio</button>
+<!-- VENTA -->
+<section id="venta" class="hide"><h2>Registro de venta</h2>
+<div class="card"><label>¿Es cliente mágico? (10% de descuento)</label><div class="radios"><label><input type="radio" name="cm" value="Si"> Sí</label><label><input type="radio" name="cm" value="No" checked> No</label></div><div id="cmInfo" class="hide" style="font-weight:700;color:var(--ok)"></div></div>
+<div class="card"><div class="grid">
+<div><label>Fecha</label><input type="date" id="vFecha"></div>
+<div><label>Cliente</label><input id="vCli" placeholder="Nombre del cliente"></div>
+<div><label>NIT/CI</label><input id="vNit" placeholder="NIT o CI"></div>
+<div><label>Producto</label><select id="vProd"></select></div>
+<div><label>Código</label><input id="vCod" readonly></div>
+<div><label>Precio unitario (Bs)</label><input id="vPre" readonly></div>
+<div><label>Stock disponible</label><input id="vStk" readonly></div>
+<div><label>Cantidad</label><input type="number" id="vCan" min="1" value="1"></div>
+<div><label>Total (Bs)</label><input id="vTot" readonly></div></div>
+<div class="row"><button class="b" id="bAdd">+ Agregar al carrito</button></div></div>
+<div class="card"><label>Carrito</label><div class="wrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Cant.</th><th>P. unit.</th><th>Subtotal</th><th></th></tr></thead><tbody id="cartB"></tbody></table></div>
+<div class="tot"><span id="cDesW" class="hide" style="color:var(--ok)">Descuento mágico 10%: <b id="cDes"></b></span><span>Subtotal: <b id="cSub">Bs 0.00</b></span><span>IVA 13%: <b id="cIva">Bs 0.00</b></span><span class="big">Total a pagar: <b id="cTot">Bs 0.00</b></span></div>
+<div style="font-size:12px;opacity:.7;margin-top:4px">Los precios ya incluyen el IVA del 13%.</div></div>
+<div class="card"><label>Método de pago</label>
+<div class="radios"><label><input type="radio" name="pg" value="QR"> QR</label><label><input type="radio" name="pg" value="Tarjeta"> Tarjeta de débito</label><label><input type="radio" name="pg" value="Efectivo" checked> Efectivo</label></div>
+<div class="pay" id="pEfe"><div class="grid"><div><label>Monto a pagar</label><input id="eMon" readonly></div><div><label>Monto recibido (Bs)</label><input type="number" id="eRec" min="0" step="0.5"></div><div><label>Cambio (Bs)</label><input id="eCam" readonly></div></div></div>
+<div class="pay hide" id="pTar"><div class="grid"><div><label>Número de tarjeta</label><input id="tNum" maxlength="19" placeholder="0000 0000 0000 0000" inputmode="numeric"></div><div><label>Titular</label><input id="tNom" placeholder="Como figura en la tarjeta"></div><div><label>Vencimiento</label><input id="tExp" maxlength="5" placeholder="MM/AA"></div><div><label>CVV</label><input id="tCvv" maxlength="3" type="password" placeholder="123"></div></div><div style="margin-top:10px">Monto a cobrar: <b id="tMon" class="big"></b></div></div>
+<div class="pay hide" id="pQr" style="text-align:center"><canvas id="qr" width="175" height="175"></canvas><div style="font-size:13px">QR de prueba: escanee para pagar</div><div class="big" id="qMon"></div></div>
+<div class="row"><button class="b g" id="bConf">✔ Confirmar venta</button><button class="b r" id="bClear">Vaciar carrito</button></div></div>
+</section>
+
+<!-- PRODUCTOS -->
+<section id="prod" class="hide"><h2>Productos</h2>
+<div class="card"><label style="font-size:15px">Registrar nuevo producto</label><div class="grid" style="margin-top:8px">
+<div><label>Nombre</label><input id="pNom"></div>
+<div><label>Categoría</label><select id="pCat"></select></div>
+<div><label>Código (automático)</label><input id="pCod" readonly></div>
+<div><label>Proveedor</label><input id="pSup"></div>
+<div><label>Precio de compra (Bs)</label><input type="number" id="pBuy" min="0" step="0.5"></div>
+<div><label>Precio de venta (Bs)</label><input type="number" id="pSell" min="0" step="0.5"></div>
+<div><label>Cantidad (stock)</label><input type="number" id="pStk" min="0"></div></div>
+<div class="row"><button class="b" id="bSave">Guardar producto</button></div></div>
+<div class="card"><label style="font-size:15px">Lista de productos</label><div class="wrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Compra</th><th>Venta</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pBody"></tbody></table></div></div>
+</section>
+
+<!-- REPORTE -->
+<section id="rep" class="hide"><h2>Reporte de ventas</h2>
+<div class="card"><div class="grid">
+<div><label>Filtrar por</label><select id="fModo"><option>Mes y año</option><option>Solo año</option></select></div>
+<div id="fMesW"><label>Mes</label><select id="fMes"></select></div>
+<div><label>Año</label><input type="number" id="fAnio"></div>
+<div><label>Categoría</label><select id="fCat"></select></div>
+<div><label>Producto</label><select id="fProd"></select></div></div>
+<div class="row"><button class="b" id="bBus">Buscar</button><button class="b" id="bLim">Limpiar</button></div></div>
+<div class="card"><div class="wrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Pago</th><th>Utilidad</th></tr></thead><tbody id="rBody"></tbody></table></div>
+<div class="tot"><span>Unidades vendidas: <b id="rU">0</b></span><span>Total ventas: <b id="rT">Bs 0.00</b></span><span>IVA 13%: <b id="rI">Bs 0.00</b></span><span>Utilidad: <b id="rUt">Bs 0.00</b></span></div></div>
+</section>
+<section id="cli" class="hide"><h2>Historial de clientes</h2>
+<div class="card"><div class="row" style="margin-top:0"><div><label>Mostrar</label><select id="cFil"><option>Todos</option><option>Mágico</option><option>Casual</option></select></div><button class="b" id="bNewC">+ Registrar cliente mágico</button></div></div>
+<div class="card"><div class="wrap"><table><thead><tr><th>Nº mágico</th><th>Tipo</th><th>Cliente</th><th>NIT/CI</th><th>Nacimiento</th><th>Compras</th><th>Total gastado</th><th>Última compra</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div></div></section>
+</main>
+<div id="modal"><div id="mBox"></div></div><div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
